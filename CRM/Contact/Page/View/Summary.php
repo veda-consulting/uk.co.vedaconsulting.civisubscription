@@ -262,7 +262,7 @@ class CRM_Contact_Page_View_Summary extends CRM_Contact_Page_View {
     // FIXME: when we sort out TZ isssues with DATETIME/TIMESTAMP, we can skip next query
     // also assign the last modifed details
     $lastModified = CRM_Core_BAO_Log::lastModified($this->_contactId, 'civicrm_contact');
-    $this->assign_by_ref('lastModified', $lastModified);
+    $this->assign('lastModified', $lastModified);
 
     $allTabs = array();
     $weight = 10;
@@ -277,7 +277,7 @@ class CRM_Contact_Page_View_Summary extends CRM_Contact_Page_View {
     $accessCiviCRM = CRM_Core_Permission::check('access CiviCRM');
 
     $changeLog = $this->_viewOptions['log'];
-    $this->assign_by_ref('changeLog', $changeLog);
+    $this->assign('changeLog', $changeLog);
     $components = CRM_Core_Component::getEnabledComponents();
 
     foreach ($components as $name => $component) {
@@ -413,7 +413,7 @@ class CRM_Contact_Page_View_Summary extends CRM_Contact_Page_View {
     $contentPlacement = CRM_Utils_Hook::SUMMARY_BELOW;
     CRM_Utils_Hook::summary($this->_contactId, $content, $contentPlacement);
     if ($content) {
-      $this->assign_by_ref('hookContent', $content);
+      $this->assign('hookContent', $content);
       $this->assign('hookContentPlacement', $contentPlacement);
     }
   }
