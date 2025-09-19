@@ -48,7 +48,7 @@
       {if $row.subscription_contribution_page_id and ($row.subscription_status_name neq 'Completed') and ( $row.contact_id eq $loggedUserID ) }
         <a href="{crmURL p='civicrm/contribute/transact' q="reset=1&id=`$row.subscription_contribution_page_id`&subscriptionId=`$row.subscription_id`"}">{ts}Make Payment{/ts}</a><br/>
       {/if}
-      <a class="crm-expand-row" title="{ts}view payments{/ts}" href="{crmURL p='civicrm/subscription/payment' q="action=browse&context=`$context`&subscriptionId=`$row.subscription_id`&cid=`$row.contact_id`"}">{ts}Payments{/ts}</a>
+      <a class="crm-expand-row" title="{ts escape='htmlattribute'}view payments{/ts}" href="{crmURL p='civicrm/subscription/payment' q="action=browse&context=`$context`&subscriptionId=`$row.subscription_id`&cid=`$row.contact_id`"}">{ts}Payments{/ts}</a>
     </td>
    </tr>
   {/foreach}
