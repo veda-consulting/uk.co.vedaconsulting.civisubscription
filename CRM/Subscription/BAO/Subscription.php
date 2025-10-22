@@ -154,7 +154,7 @@ class CRM_Subscription_BAO_Subscription extends CRM_Subscription_DAO_Subscriptio
     $transaction = new CRM_Core_Transaction();
 
     $paymentParams = array();
-    $paymentParams['status_id'] = CRM_Utils_Array::value('status_id', $params);
+    $paymentParams['status_id'] = $params['status_id'] ?? NULL;
     if (!empty($params['installment_amount'])) {
       $params['amount'] = $params['installment_amount'] * $params['installments'];
     }
@@ -211,7 +211,7 @@ class CRM_Subscription_BAO_Subscription extends CRM_Subscription_DAO_Subscriptio
         'actual_amount',
       );
       foreach ($paymentKeys as $key) {
-        $paymentParams[$key] = CRM_Utils_Array::value($key, $params, NULL);
+        $paymentParams[$key] = $params[$key] ?? NULL;
       }
       CRM_Subscription_BAO_SubscriptionPayment::create($paymentParams);
     }
@@ -235,7 +235,7 @@ class CRM_Subscription_BAO_Subscription extends CRM_Subscription_DAO_Subscriptio
     }
 
     $contributionTypes = CRM_Contribute_PseudoConstant::financialType();
-    $title = CRM_Contact_BAO_Contact::displayName($subscription->contact_id) . ' - (' . ts('Subscription') . ' ' . CRM_Utils_Money::format($subscription->amount, $subscription->currency) . ' - ' . CRM_Utils_Array::value($subscription->financial_type_id, $contributionTypes) . ')';
+    $title = CRM_Contact_BAO_Contact::displayName($subscription->contact_id) . ' - (' . ts('Subscription') . ' ' . CRM_Utils_Money::format($subscription->amount, $subscription->currency) . ' - ' . ($contributionTypes[$subscription->financial_type_id] ?? '') . ')';
 
     // add the recently created Subscription
     CRM_Utils_Recent::add($title,
@@ -540,14 +540,14 @@ GROUP BY  currency
             $contributionParams, $contributionStatus, $returnProperties
           );
           $contributionValue = array(
-            'status' => CRM_Utils_Array::value('contribution_status_id', $contributionStatus),
-            'receive_date' => CRM_Utils_Array::value('receive_date', $contributionStatus),
+            'status' => $contributionStatus['contribution_status_id'] ?? NULL,
+            'receive_date' => $contributionStatus['receive_date'] ?? NULL,
           );
         }
         $payments[$payID] = array_merge($contributionValue,
           array(
-            'amount' => CRM_Utils_Array::value('scheduled_amount', $values),
-            'due_date' => CRM_Utils_Array::value('scheduled_date', $values),
+            'amount' => $values['scheduled_amount'] ?? NULL,
+            'due_date' => $values['scheduled_date'] ?? NULL,
           )
         );
 
@@ -642,8 +642,8 @@ GROUP BY  currency
 
     // check for online subscription.
     if (!empty($params['receipt_from_email'])) {
-      $userName = CRM_Utils_Array::value('receipt_from_name', $params);
-      $userEmail = CRM_Utils_Array::value('receipt_from_email', $params);
+      $userName = $params['receipt_from_name'] ?? NULL;
+      $userEmail = $params['receipt_from_email'] ?? NULL;
     }
     elseif (!empty($params['from_email_id'])) {
       $receiptFrom = $params['from_email_id'];
@@ -654,8 +654,8 @@ GROUP BY  currency
     }
     else {
       // set the domain values.
-      $userName = CRM_Utils_Array::value('name', $domainValues);
-      $userEmail = CRM_Utils_Array::value('email', $domainValues);
+      $userName = $domainValues['name'] ?? NULL;
+      $userEmail = $domainValues['email'] ?? NULL;
     }
 
     if (!isset($receiptFrom)) {
@@ -684,7 +684,7 @@ GROUP BY  currency
     );
 
     // FIXME: Translate
-    $details = 'Total Amount ' . CRM_Utils_Money::format($params['total_subscription_amount'], CRM_Utils_Array::value('currency', $params)) . ' To be paid in ' . $params['installments'] . ' installments of ' . CRM_Utils_Money::format($params['scheduled_amount'], CRM_Utils_Array::value('currency', $params)) . ' every ' . $params['frequency_interval'] . ' ' . $params['frequency_unit'] . '(s)';
+    $details = 'Total Amount ' . CRM_Utils_Money::format($params['total_subscription_amount'], $params['currency'] ?? NULL) . ' To be paid in ' . $params['installments'] . ' installments of ' . CRM_Utils_Money::format($params['scheduled_amount'], $params['currency'] ?? NULL) . ' every ' . $params['frequency_interval'] . ' ' . $params['frequency_unit'] . '(s)';
 
     if (!$activity->find()) {
       $activityParams = array(
@@ -699,7 +699,7 @@ GROUP BY  currency
         'is_test' => $params['is_test'],
         'status_id' => 2,
         'details' => $details,
-        'campaign_id' => CRM_Utils_Array::value('campaign_id', $params),
+        'campaign_id' => $params['campaign_id'] ?? NULL,
       );
 
       // lets insert assignee record.
@@ -849,7 +849,7 @@ GROUP BY  currency
 
     $returnMessages = array();
 
-    $sendReminders = CRM_Utils_Array::value('send_reminders', $params, FALSE);
+    $sendReminders = $params['send_reminders'] ?? FALSE;
 
     $allStatus = CRM_Contribute_PseudoConstant::contributionStatus(NULL, 'name');
 
@@ -1204,7 +1204,7 @@ SELECT  subscription.contact_id              as contact_id,
   public static function getSubscriptionStartDate($date, $subscriptionBlock) {
     $startDate = (array) json_decode($subscriptionBlock['subscription_start_date']);
     list($field, $value) = each($startDate);
-    if (!empty($date) && !CRM_Utils_Array::value('is_subscription_start_date_editable', $subscriptionBlock)) {
+    if (!empty($date) && empty($subscriptionBlock['is_subscription_start_date_editable'])) {
       return $date;
     }
     if (empty($date)) {

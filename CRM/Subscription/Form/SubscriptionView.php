@@ -70,7 +70,7 @@ class CRM_Subscription_Form_SubscriptionView extends CRM_Core_Form {
       $values['contribution_page'] = CRM_Core_DAO::getFieldValue('CRM_Contribute_DAO_ContributionPage', $values['contribution_page_id'], 'title');
     }
 
-    $values['financial_type'] = CRM_Utils_Array::value($values['financial_type_id'], CRM_Contribute_PseudoConstant::financialType());
+    $values['financial_type'] = CRM_Contribute_PseudoConstant::financialType()[$values['financial_type_id']] ?? NULL;
 
     if ($values['status_id']) {
       $values['subscription_status'] = CRM_Core_PseudoConstant::getKey('CRM_Subscription_BAO_Subscription', 'status_id', $values['status_id']);
@@ -117,7 +117,7 @@ class CRM_Subscription_Form_SubscriptionView extends CRM_Core_Form {
     CRM_Utils_System::setTitle(ts('View Subscription by') . ' ' . $displayName);
 
     // do check for campaigns
-    if ($campaignId = CRM_Utils_Array::value('campaign_id', $values)) {
+    if ($campaignId = $values['campaign_id'] ?? NULL) {
       $campaigns = CRM_Campaign_BAO_Campaign::getCampaigns($campaignId);
       $values['campaign'] = $campaigns[$campaignId];
     }

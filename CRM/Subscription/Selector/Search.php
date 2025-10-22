@@ -183,8 +183,8 @@ class CRM_Subscription_Selector_Search extends CRM_Core_Selector_Base {
    */
   public static function &links() {
     $args = func_get_args();
-    $hideOption = CRM_Utils_Array::value(0, $args);
-    $key = CRM_Utils_Array::value(1, $args);
+    $hideOption = $args[0] ?? NULL;
+    $key = $args[1] ?? NULL;
 
     $extraParams = ($key) ? "&key={$key}" : NULL;
 
@@ -319,13 +319,11 @@ class CRM_Subscription_Selector_Search extends CRM_Core_Selector_Base {
       }
 
       // carry campaign on selectors.
-      $row['campaign'] = CRM_Utils_Array::value($result->subscription_campaign_id, $allCampaigns);
+      $row['campaign'] = $allCampaigns[$result->subscription_campaign_id] ?? NULL;
       $row['campaign_id'] = $result->subscription_campaign_id;
 
       // add subscription status name
-      $row['subscription_status_name'] = CRM_Utils_Array::value($row['subscription_status_id'],
-        $subscriptionStatuses
-      );
+      $row['subscription_status_name'] = $subscriptionStatuses[$row['subscription_status_id']] ?? NULL;
       // append (test) to status label
       if (!empty($row['subscription_is_test'])) {
         $row['subscription_status'] .= ' (test)';

@@ -127,7 +127,7 @@ class CRM_Subscription_Form_Payment extends CRM_Core_Form {
     $params = array();
     $formValues['scheduled_date'] = CRM_Utils_Date::processDate($formValues['scheduled_date']);
     $params['scheduled_date'] = CRM_Utils_Date::format($formValues['scheduled_date']);
-    $params['currency'] = CRM_Utils_Array::value('currency', $formValues);
+    $params['currency'] = $formValues['currency'] ?? NULL;
     $now = date('Ymd');
 
     if (CRM_Utils_Date::overdue(CRM_Utils_Date::customFormat($params['scheduled_date'], '%Y%m%d'), $now)) {
@@ -142,7 +142,7 @@ class CRM_Subscription_Form_Payment extends CRM_Core_Form {
 
     CRM_Subscription_BAO_SubscriptionPayment::add($params);
     $adjustTotalAmount = FALSE;
-    if (CRM_Utils_Array::value('option_type', $formValues) == 2) {
+    if (($formValues['option_type'] ?? 0) == 2) {
       $adjustTotalAmount = TRUE;
     }
 

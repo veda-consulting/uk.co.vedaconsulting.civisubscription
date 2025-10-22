@@ -106,7 +106,7 @@ class CRM_Subscription_BAO_SubscriptionBlock extends CRM_Subscription_DAO_Subscr
     $subscriptionBlock = new CRM_Subscription_DAO_SubscriptionBlock();
 
     // fix for subscription_frequency_unit
-    $freqUnits = CRM_Utils_Array::value('subscription_frequency_unit', $params);
+    $freqUnits = $params['subscription_frequency_unit'] ?? NULL;
 
     if ($freqUnits && is_array($freqUnits)) {
       unset($params['subscription_frequency_unit']);
@@ -245,21 +245,21 @@ class CRM_Subscription_BAO_SubscriptionBlock extends CRM_Subscription_DAO_Subscr
       if (!empty($overduePayments)) {
         foreach ($overduePayments as $id => $payment) {
           $label = ts("%1 - due on %2 (overdue)", array(
-            1 => CRM_Utils_Money::format(CRM_Utils_Array::value('scheduled_amount', $payment), CRM_Utils_Array::value('scheduled_amount_currency', $payment)),
-            2 => CRM_Utils_Array::value('scheduled_date', $payment),
+            1 => CRM_Utils_Money::format($payment['scheduled_amount'] ?? NULL, $payment['scheduled_amount_currency'] ?? NULL),
+            2 => $payment['scheduled_date'] ?? NULL,
           ));
-          $paymentID = CRM_Utils_Array::value('id', $payment);
-          $payments[] = $form->createElement('checkbox', $paymentID, NULL, $label, array('amount' => CRM_Utils_Array::value('scheduled_amount', $payment)));
+          $paymentID = $payment['id'] ?? NULL;
+          $payments[] = $form->createElement('checkbox', $paymentID, NULL, $label, array('amount' => $payment['scheduled_amount'] ?? NULL));
         }
       }
 
       if (!empty($nextPayment)) {
         $label = ts("%1 - due on %2", array(
-          1 => CRM_Utils_Money::format(CRM_Utils_Array::value('scheduled_amount', $nextPayment), CRM_Utils_Array::value('scheduled_amount_currency', $nextPayment)),
-          2 => CRM_Utils_Array::value('scheduled_date', $nextPayment),
+          1 => CRM_Utils_Money::format($nextPayment['scheduled_amount'] ?? NULL, $nextPayment['scheduled_amount_currency'] ?? NULL),
+          2 => $nextPayment['scheduled_date'] ?? NULL,
         ));
-        $paymentID = CRM_Utils_Array::value('id', $nextPayment);
-        $payments[] = $form->createElement('checkbox', $paymentID, NULL, $label, array('amount' => CRM_Utils_Array::value('scheduled_amount', $nextPayment)));
+        $paymentID = $nextPayment['id'] ?? NULL;
+        $payments[] = $form->createElement('checkbox', $paymentID, NULL, $label, array('amount' => $nextPayment['scheduled_amount'] ?? NULL));
       }
       // give error if empty or build form for payment.
       if (empty($payments)) {
@@ -285,7 +285,7 @@ class CRM_Subscription_BAO_SubscriptionBlock extends CRM_Subscription_DAO_Subscr
       $form->addElement('text', 'subscription_installments', ts('Installments'), array('size' => 3));
 
       if (!empty($subscriptionBlock['is_subscription_interval'])) {
-        $form->assign('is_subscription_interval', CRM_Utils_Array::value('is_subscription_interval', $subscriptionBlock));
+        $form->assign('is_subscription_interval', $subscriptionBlock['is_subscription_interval'] ?? NULL);
         $form->addElement('text', 'subscription_frequency_interval', NULL, array('size' => 3));
       }
       else {
@@ -302,8 +302,8 @@ class CRM_Subscription_BAO_SubscriptionBlock extends CRM_Subscription_DAO_Subscr
       }
       $form->addElement('select', 'subscription_frequency_unit', NULL, $freqUnits);
       // CRM-18854
-      if (CRM_Utils_Array::value('is_subscription_start_date_visible', $subscriptionBlock)) {
-        if (CRM_Utils_Array::value('subscription_start_date', $subscriptionBlock)) {
+      if (!empty($subscriptionBlock['is_subscription_start_date_visible'])) {
+        if (!empty($subscriptionBlock['subscription_start_date'])) {
           $defaults = array();
           $date = (array) json_decode($subscriptionBlock['subscription_start_date']);
           list($field, $value) = each($date);
@@ -336,7 +336,7 @@ class CRM_Subscription_BAO_SubscriptionBlock extends CRM_Subscription_DAO_Subscr
           $form->setDefaults($defaults);
           $form->assign('start_date_display', $paymentDate);
           $form->assign('start_date_editable', FALSE);
-          if (CRM_Utils_Array::value('is_subscription_start_date_editable', $subscriptionBlock)) {
+          if (!empty($subscriptionBlock['is_subscription_start_date_editable'])) {
             $form->assign('start_date_editable', TRUE);
             if ($field == 'calendar_month') {
               $form->assign('is_date', FALSE);

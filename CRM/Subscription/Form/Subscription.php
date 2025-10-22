@@ -110,7 +110,7 @@ class CRM_Subscription_Form_Subscription extends CRM_Core_Form {
       $params = array('id' => $this->_id);
       CRM_Subscription_BAO_Subscription::getValues($params, $this->_values);
 
-      $this->_isPending = (CRM_Subscription_BAO_Subscription::subscriptionHasFinancialTransactions($this->_id, CRM_Utils_Array::value('status_id', $this->_values))) ? FALSE : TRUE;
+      $this->_isPending = (CRM_Subscription_BAO_Subscription::subscriptionHasFinancialTransactions($this->_id, $this->_values['status_id'] ?? NULL)) ? FALSE : TRUE;
     }
 
     // get the subscription frequency units.
@@ -137,12 +137,12 @@ class CRM_Subscription_Form_Subscription extends CRM_Core_Form {
     }
 
     if ($this->_id) {
-      $startDate = CRM_Utils_Array::value('start_date', $this->_values);
-      $createDate = CRM_Utils_Array::value('create_date', $this->_values);
+      $startDate = $this->_values['start_date'] ?? NULL;
+      $createDate = $this->_values['create_date'] ?? NULL;
       list($defaults['start_date']) = CRM_Utils_Date::setDateDefaults($startDate);
       list($defaults['create_date']) = CRM_Utils_Date::setDateDefaults($createDate);
 
-      if ($ackDate = CRM_Utils_Array::value('acknowledge_date', $this->_values)) {
+      if ($ackDate = $this->_values['acknowledge_date'] ?? NULL) {
         list($defaults['acknowledge_date']) = CRM_Utils_Date::setDateDefaults($ackDate);
       }
 
@@ -232,7 +232,7 @@ class CRM_Subscription_Form_Subscription extends CRM_Core_Form {
     }
 
     $showAdditionalInfo = FALSE;
-    $this->_formType = CRM_Utils_Array::value('formType', $_GET);
+    $this->_formType = $_GET['formType'] ?? NULL;
 
     $defaults = array();
 
@@ -248,7 +248,7 @@ class CRM_Subscription_Form_Subscription extends CRM_Core_Form {
       );
       // see if we need to include this paneName in the current form
       if ($this->_formType == $type || !empty($_POST["hidden_{$type}"]) ||
-        CRM_Utils_Array::value("hidden_{$type}", $defaults)
+        !empty($defaults["hidden_{$type}"])
       ) {
         $showAdditionalInfo = TRUE;
         $allPanes[$name]['open'] = 'true';
@@ -361,7 +361,7 @@ class CRM_Subscription_Form_Subscription extends CRM_Core_Form {
       $this->assign('hideCalender', TRUE);
     }
 
-    if (CRM_Utils_Array::value('status_id', $this->_values) !=
+    if (($this->_values['status_id'] ?? '') !=
       CRM_Core_PseudoConstant::getKey('CRM_Subscription_BAO_Subscription', 'status_id', 'Cancelled')
     ) {
 
@@ -381,7 +381,7 @@ class CRM_Subscription_Form_Subscription extends CRM_Core_Form {
     );
 
     // CRM-7362 --add campaigns.
-    CRM_Campaign_BAO_Campaign::addCampaign($this, CRM_Utils_Array::value('campaign_id', $this->_values));
+    CRM_Campaign_BAO_Campaign::addCampaign($this, $this->_values['campaign_id'] ?? NULL);
 
     $pageIds = array();
     CRM_Core_DAO::commonRetrieveAll('CRM_Subscription_DAO_SubscriptionBlock', 'entity_table',
@@ -499,12 +499,12 @@ class CRM_Subscription_Form_Subscription extends CRM_Core_Form {
       'campaign_id',
     );
     foreach ($fields as $f) {
-      $params[$f] = CRM_Utils_Array::value($f, $formValues);
+      $params[$f] = $formValues[$f] ?? NULL;
     }
 
     // format amount
-    $params['amount'] = CRM_Utils_Rule::cleanMoney(CRM_Utils_Array::value('amount', $formValues));
-    $params['currency'] = CRM_Utils_Array::value('currency', $formValues);
+    $params['amount'] = CRM_Utils_Rule::cleanMoney($formValues['amount'] ?? NULL);
+    $params['currency'] = $formValues['currency'] ?? NULL;
     $params['original_installment_amount'] = ($params['amount'] / $params['installments']);
 
     $dates = array('create_date', 'start_date', 'acknowledge_date', 'cancel_date');
